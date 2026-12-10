@@ -1,0 +1,22 @@
+{
+  "name": "private-pdf-tools",
+  "version": "0.1.0",
+  "description": "Merge, split, compress and sign PDF files in your browser. Files are processed on your device and are not uploaded. Arabic and English.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "malik7mb7",
+  "homepage": "https://github.com/malik7mb7/private-pdf-tools#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malik7mb7/private-pdf-tools.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "readme:check": "node scripts/readme-check.mjs README.md"
+  }
+}

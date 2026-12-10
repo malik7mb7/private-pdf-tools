@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'none'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="author" content="malik7mb7">
+<meta name="description" content="Merge, split, compress and sign PDF files in your browser. Files are processed on your device and are not uploaded.">
+<title>Private PDF tools</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/styles.css">
+<script type="module" src="app/main.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap head">
+    <h1 data-i18n="title">Private PDF tools</h1>
+    <button type="button" id="lang" class="ghost">العربية</button>
+  </div>
+</header>
+<main class="wrap">
+  <p class="privacy" data-i18n="privacy">Your files are processed on this device and are not uploaded.</p>
+  <div id="boot" class="notice error">
+    <p>The page has not started. Open it through a web server (for example: npm start), not as a file, and use a current browser.</p>
+    <p lang="ar" dir="rtl">لم تبدأ الصفحة. افتحها عبر خادم ويب (مثلاً: npm start) وليس كملف، واستخدم متصفحاً حديثاً.</p>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-merge" aria-controls="panel-merge" aria-selected="true" data-i18n="merge">Merge</button>
+    <button type="button" role="tab" id="tab-split" aria-controls="panel-split" aria-selected="false" data-i18n="split">Split</button>
+    <button type="button" role="tab" id="tab-compress" aria-controls="panel-compress" aria-selected="false" data-i18n="compress">Compress</button>
+    <button type="button" role="tab" id="tab-sign" aria-controls="panel-sign" aria-selected="false" data-i18n="sign">Sign</button>
+  </div>
+
+  <section role="tabpanel" id="panel-merge" aria-labelledby="tab-merge">
+    <p data-i18n="mergeHelp"></p>
+    <label class="drop" data-drop="merge"><span data-i18n="chooseMany"></span>
+      <input type="file" id="merge-files" accept=".pdf,application/pdf" multiple></label>
+    <ol id="merge-list" class="files"></ol>
+    <p class="hint" data-i18n="mergeLoses"></p>
+    <button type="button" id="merge-run" class="primary" disabled data-i18n="mergeRun"></button>
+    <div class="out" aria-live="polite"></div>
+  </section>
+
+  <section role="tabpanel" id="panel-split" aria-labelledby="tab-split" hidden>
+    <p data-i18n="splitHelp"></p>
+    <label class="drop" data-drop="split"><span data-i18n="chooseOne"></span>
+      <input type="file" id="split-file" accept=".pdf,application/pdf"></label>
+    <p class="info" id="split-info"></p>
+    <fieldset>
+      <legend data-i18n="splitMode"></legend>
+      <label><input type="radio" name="split-mode" value="one" checked> <span data-i18n="splitOne"></span></label>
+      <label><input type="radio" name="split-mode" value="parts"> <span data-i18n="splitParts"></span></label>
+      <label><input type="radio" name="split-mode" value="each"> <span data-i18n="splitEach"></span></label>
+    </fieldset>
+    <label class="field"><span data-i18n="pages"></span>
+      <input type="text" id="split-ranges" dir="ltr" placeholder="1-3, 5, 8-" autocomplete="off"></label>
+    <p class="hint" data-i18n="rangesHelp"></p>
+    <button type="button" id="split-run" class="primary" disabled data-i18n="splitRun"></button>
+    <div class="out" aria-live="polite"></div>
+  </section>
+
+  <section role="tabpanel" id="panel-compress" aria-labelledby="tab-compress" hidden>
+    <p data-i18n="compressHelp"></p>
+    <label class="drop" data-drop="compress"><span data-i18n="chooseOne"></span>
+      <input type="file" id="compress-file" accept=".pdf,application/pdf"></label>
+    <p class="info" id="compress-info"></p>
+    <fieldset>
+      <legend data-i18n="level"></legend>
+      <label><input type="radio" name="preset" value="lossless"> <span data-i18n="lossless"></span></label>
+      <label><input type="radio" name="preset" value="balanced" checked> <span data-i18n="balanced"></span></label>
+      <label><input type="radio" name="preset" value="small"> <span data-i18n="small"></span></label>
+    </fieldset>
+    <p class="hint" data-i18n="compressLimits"></p>
+    <button type="button" id="compress-run" class="primary" disabled data-i18n="compressRun"></button>
+    <div class="out" aria-live="polite"></div>
+  </section>
+
+  <section role="tabpanel" id="panel-sign" aria-labelledby="tab-sign" hidden>
+    <p class="notice" data-i18n="notCrypto"></p>
+    <label class="drop" data-drop="sign"><span data-i18n="chooseOne"></span>
+      <input type="file" id="sign-file" accept=".pdf,application/pdf"></label>
+    <p class="info" id="sign-info"></p>
+
+    <fieldset>
+      <legend data-i18n="yourSignature"></legend>
+      <label class="inline"><input type="radio" name="sig-kind" value="draw" checked> <span data-i18n="draw"></span></label>
+      <label class="inline"><input type="radio" name="sig-kind" value="type"> <span data-i18n="type"></span></label>
+      <div id="sig-draw">
+        <canvas id="pad" width="900" height="300" role="img" data-i18n-label="padLabel"></canvas>
+        <button type="button" id="pad-clear" data-i18n="clear"></button>
+      </div>
+      <div id="sig-type" hidden>
+        <label class="field"><span data-i18n="yourName"></span>
+          <input type="text" id="sig-text" dir="auto" maxlength="60" autocomplete="off"></label>
+        <label class="field"><span data-i18n="style"></span>
+          <select id="sig-font">
+            <option value="0" data-i18n="style1"></option>
+            <option value="1" data-i18n="style2"></option>
+            <option value="2" data-i18n="style3"></option>
+          </select></label>
+      </div>
+      <label class="field"><span data-i18n="ink"></span>
+        <select id="sig-ink">
+          <option value="#111111" data-i18n="black"></option>
+          <option value="#0b3d91" data-i18n="blue"></option>
+        </select></label>
+    </fieldset>
+
+    <div id="place" hidden>
+      <div class="row">
+        <label class="field"><span data-i18n="page"></span>
+          <input type="number" id="sign-page" min="1" value="1" dir="ltr"></label>
+        <label class="field"><span data-i18n="size"></span>
+          <input type="range" id="sign-size" min="5" max="80" value="30"></label>
+      </div>
+      <p class="hint" data-i18n="placeHelp"></p>
+      <p class="notice" id="preview-error" hidden data-i18n="previewFailed"></p>
+      <div class="stage" dir="ltr">
+        <canvas id="preview"></canvas>
+        <img id="stamp" alt="" tabindex="0" data-i18n-label="stampLabel" hidden>
+      </div>
+    </div>
+    <button type="button" id="sign-run" class="primary" disabled data-i18n="signRun"></button>
+    <div class="out" aria-live="polite"></div>
+  </section>
+</main>
+<footer class="wrap">
+  <p><span data-i18n="madeBy"></span> <a href="https://malik7mb7.com/en/" rel="noreferrer">malik7mb7</a></p>
+</footer>
+</body>
+</html>

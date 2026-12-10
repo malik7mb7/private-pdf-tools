@@ -1,0 +1,48 @@
+Third-party code inside pdf-lib.esm.min.js, as named in the source files of
+@cantoo/pdf-lib 2.11.1. These notices are in addition to the other files in
+this folder.
+
+1. Mozilla pdf.js: encryption and decryption (core/crypto), and the stream
+   decoders (core/streams: Stream, DecodeStream, FlateStream, LZWStream,
+   Ascii85Stream, AsciiHexStream, RunLengthStream).
+   Copyright 2012 Mozilla Foundation.
+   Licensed under the Apache License, Version 2.0.
+
+2. The flate decoder is a port of XPDF's implementation, made available under
+   the Apache License, Version 2.0.
+   Copyright 1996-2003 Glyph & Cog, LLC.
+
+   The full text of the Apache License, Version 2.0, is in
+   ../../pdfjs/licenses/pdfjs.txt.
+
+The works below are under the MIT license, whose text follows.
+
+3. base64-arraybuffer (https://github.com/niklasvh/base64-arraybuffer)
+   Copyright (c) 2012 Niklas von Hertzen
+
+4. pdfkit (https://github.com/foliojs/pdfkit): SVG path drawing and parts of
+   the font and image embedding.
+   Copyright (c) 2014 Devon Govett
+
+5. Okhsl and Okhsv colour conversion, inside culori
+   Copyright (c) 2021 Björn Ottosson
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
