@@ -60,7 +60,7 @@ function clearOutput(panel) {
 const note = (panel, className, make) => panel.querySelector(".out").append(say(el("p", { className }), make));
 
 // Without a file name the leading "{name}: " is removed.
-const errorText = (key, params) => () => t(key, params).replace(/^⁨⁩:\s*/, "");
+const errorText = (key, params) => () => t(key, params).replace(/^\u2068\u2069:\s*/, "");
 
 function describe(error) {
   if (error instanceof ToolError) return errorText(errorKey(error.code), { name: "", ...error.params });
@@ -107,6 +107,8 @@ async function job(panel, work) {
     live.prune();
     controls.forEach((c) => (c.disabled = false));
     busy = false;
+    // Merge list buttons made during the job were made disabled; draw them again, now enabled.
+    if (panel === mergePanel) drawMergeList();
     refreshButtons();
   }
 }
@@ -149,7 +151,8 @@ let mergeFiles = [];
 
 function drawMergeList(focus) {
   const button = (key, i, disabled, action) => {
-    const node = say(el("button", { type: "button", disabled }), text(key));
+    // While a job runs (files still loading), a click here would clear the notices shown so far.
+    const node = say(el("button", { type: "button", disabled: disabled || busy }), text(key));
     node.dataset.action = key;
     // A screen reader says which file the button is for.
     node.setAttribute("aria-describedby", `merge-file-${i}`);

@@ -1,4 +1,4 @@
-// Findings of the second review, each with a sample that showed the problem.
+// More edge cases, each with a sample that showed the problem.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deflateSync } from "node:zlib";
@@ -157,7 +157,7 @@ test("after a change to the merge list the focus stays on a button that works", 
 });
 
 test("file names lose every character that can reorder how they are shown", () => {
-  assert.equal(stem("تقرير؜2026.pdf"), "تقرير_2026");
+  assert.equal(stem("تقرير\u061C2026.pdf"), "تقرير_2026");
   assert.equal(stem("a b c.pdf"), "a_b_c");
 });
 
@@ -182,4 +182,13 @@ test("the local server forbids framing and repeats the page's policy as a header
   assert.equal(headers["content-security-policy"], `${policy}; frame-ancestors 'none'`);
   assert.equal(headers["x-frame-options"], "DENY");
   assert.equal(headers["referrer-policy"], "no-referrer");
+});
+
+test("merge list buttons made while files are still loading stay off until the job ends", () => {
+  const main = readFileSync(new URL("../app/main.js", import.meta.url), "utf8");
+  const draw = main.slice(main.indexOf("function drawMergeList("), main.indexOf("\n}\n", main.indexOf("function drawMergeList(")));
+  assert.match(draw, /disabled: disabled \|\| busy/);
+  const job = main.slice(main.indexOf("async function job("), main.indexOf("\n}\n", main.indexOf("async function job(")));
+  // After the job the list is drawn again, so its buttons come back on.
+  assert.match(job.slice(job.indexOf("finally")), /busy = false;[\s\S]*drawMergeList\(\)/);
 });

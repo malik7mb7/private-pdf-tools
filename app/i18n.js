@@ -87,7 +87,7 @@ export const MESSAGES = {
     errUnknown: "Something went wrong and no file was made. The file may use a feature these tools do not support.",
   },
   ar: {
-    title: "أدوات PDF الخاصة",
+    title: "أدوات PDF على جهازك",
     other: "English",
     privacy: "تُعالج ملفاتك على هذا الجهاز ولا تُرفع. وسياسة الأمان في الصفحة تمنع برمجياتها من إرسال طلبات عبر الشبكة.",
     merge: "دمج",
@@ -127,7 +127,7 @@ export const MESSAGES = {
     yourName: "اسمك",
     style: "النمط",
     style1: "خط اليد",
-    style2: "كلاسيكي",
+    style2: "تقليدي",
     style3: "بسيط",
     ink: "لون الحبر",
     black: "أسود",
@@ -179,5 +179,5 @@ export const errorKey = (code) => `err${code[0].toUpperCase()}${code.slice(1)}`;
 export function translate(lang, key, params = {}) {
   const text = MESSAGES[lang]?.[key] ?? MESSAGES.en[key] ?? key;
   // Isolation marks keep a Latin file name from reordering an Arabic sentence.
-  return text.replace(/\{(\w+)\}/g, (match, name) => (name in params ? `⁨${params[name]}⁩` : match));
+  return text.replace(/\{(\w+)\}/g, (match, name) => (name in params ? `\u2068${params[name]}\u2069` : match));
 }

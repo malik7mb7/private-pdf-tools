@@ -32,10 +32,12 @@ The terminal shows:
 > private-pdf-tools@0.1.0 start
 > node scripts/serve.mjs
 
-Open http://127.0.0.1:8080/
+Open http://127.0.0.1:8096/
 ```
 
 Open that address in your browser. The server accepts connections from your own computer and serves the app's files. To use another port, set the `PORT` environment variable.
+
+The default port is 8096, not the common 8080. The browser keeps saved settings, such as the interface language, per address (host and port). With a port of its own, this app does not share them with other apps that you run on `127.0.0.1`.
 
 The page must be served over HTTP. Opening `index.html` as a file does not work, because browsers block JavaScript modules there.
 
@@ -144,13 +146,15 @@ npm test
 The end of the output:
 
 ```text
-ℹ tests 94
+ℹ tests 101
 ℹ suites 0
-ℹ pass 94
+ℹ pass 101
 ℹ fail 0
 ```
 
-The tests cover the PDF operations, the translations, the local server, the security policy and the checksums of the vendored files. They run in Node.js and do not replace a check of the interface in a browser.
+The tests cover the PDF operations, the translations, the local server, the security policy and the checksums of the vendored files. They run in Node.js and do not replace a check of the interface in a browser. CI runs them on Ubuntu and Windows with Node.js 22 and 24; there is no browser job and macOS is not tested.
+
+To check that the vendored bundles are the files published on npm, run `node scripts/verify-vendor.mjs`. It downloads the source tarballs, so it needs a network connection and is not part of `npm test`. See [vendor/README.md](vendor/README.md).
 
 ## Contributing
 

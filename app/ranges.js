@@ -8,7 +8,7 @@ export function normalizeRangeText(text) {
     .replace(ARABIC_DIGITS, (d) => String(d.charCodeAt(0) & 0xf))
     .replace(/[،;؛]/g, ",")
     .replace(/[‐-―−]/g, "-")
-    .replace(/[‎‏؜]/g, "");
+    .replace(/[\u200E\u200F\u061C]/g, "");
 }
 
 /**

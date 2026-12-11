@@ -16,6 +16,10 @@ const ALLOWED = /^\/(index\.html|app\/[a-z0-9-]+\.js|css\/[a-z0-9-]+\.css|vendor
  * The policy of index.html, sent again as a header with what a <meta> tag cannot say:
  * no other site may show the page in a frame.
  */
+// Each of the browser apps by malik7mb7 has its own port. The browser keeps saved settings
+// per address (host and port), so two apps on one address would share them.
+export const DEFAULT_PORT = 8096;
+
 export function securityHeaders(root = ROOT) {
   const html = readFileSync(join(root, "index.html"), "utf8");
   const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
@@ -48,7 +52,7 @@ export function createAppServer(root = ROOT) {
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
-  const port = Number(process.env.PORT) || 8080;
+  const port = Number(process.env.PORT) || DEFAULT_PORT;
   createAppServer()
     .on("error", (error) => {
       console.error(error.code === "EADDRINUSE" ? `Port ${port} is in use. Set the PORT variable to another number.` : error.message);

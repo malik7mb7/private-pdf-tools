@@ -30,6 +30,16 @@ The pdf-lib bundle also holds code that its publisher took from other projects: 
 | @pdf-lib/upng@1.0.1 | MIT | https://registry.npmjs.org/@pdf-lib/upng/-/upng-1.0.1.tgz | `sha512-dQK2FUMQtowVP00mtIksrlZhdFXQZPC+taih1q4CvPZ5vqdxR/LKBaFg0oAfzd1GlHZXXSPdQfzQnt+ViGvEIQ==` |
 | core-js@3.51.0 | MIT | https://registry.npmjs.org/core-js/-/core-js-3.51.0.tgz | `sha512-7bDKx/5jm5MxzsXxc93g6Z2+4ZsuT/MddrfRmTDJNAkWsYWHU8EVNEsBiIEWnMAMCHMmRfUEjkuo3jeNBOIHRw==` |
 
+## Checking the files yourself
+
+`scripts/verify-vendor.mjs` downloads the two source tarballs with `npm pack`, checks each against the integrity on the npm registry and in the table above, and compares the five vendored files byte for byte with the files in the tarballs. It needs npm, `tar` and a network connection, so it is not part of `npm test`. Run it from the project folder:
+
+```bash
+node scripts/verify-vendor.mjs
+```
+
+It prints one line per check and exits with 0 when everything matches, 1 when something differs and 2 when a step fails.
+
 ## Updating
 
-Download the new tarball with `npm pack <name>@<version>`, check it against `npm view <name>@<version> dist.integrity`, copy the same files, update this table and `SHA256SUMS`, then run `npm test` and try the app in a browser.
+Download the new tarball with `npm pack <name>@<version>`, check it against `npm view <name>@<version> dist.integrity`, copy the same files, update this table and `SHA256SUMS`, then run `npm test`, `node scripts/verify-vendor.mjs` and try the app in a browser. If a file moves inside the package, update `SOURCES` in the script.

@@ -7,7 +7,7 @@ import { request } from "node:http";
 import { MESSAGES, translate, errorKey } from "../app/i18n.js";
 import { stem, formatSize } from "../app/names.js";
 import { crc32, zipParts } from "../app/zip.js";
-import { createAppServer } from "../scripts/serve.mjs";
+import { createAppServer, DEFAULT_PORT } from "../scripts/serve.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -68,14 +68,14 @@ test("every key the page and the code use has a message", () => {
 });
 
 test("translate fills placeholders and keeps them isolated from the sentence", () => {
-  assert.equal(translate("en", "errTooLarge", { name: "a.pdf", max: 300 }).includes("⁨a.pdf⁩"), true);
+  assert.equal(translate("en", "errTooLarge", { name: "a.pdf", max: 300 }).includes("\u2068a.pdf\u2069"), true);
   assert.equal(translate("ar", "merge"), "دمج");
 });
 
 test("output file names are safe and keep Arabic", () => {
   assert.equal(stem("عقد الإيجار.PDF"), "عقد الإيجار");
   assert.equal(stem("../..\\a:b?.pdf"), "_.._a_b_");
-  assert.equal(stem("‮fdp.exe.pdf"), "_fdp.exe");
+  assert.equal(stem("\u202Efdp.exe.pdf"), "_fdp.exe");
   assert.equal(stem(".pdf"), "document");
   assert.equal(formatSize(512), "512 B");
   assert.equal(formatSize(1536), "1.5 KB");
@@ -120,4 +120,32 @@ test("the local server serves the app's files and nothing else", async (t) => {
     assert.equal((await get(path))[0], 404, path);
   }
   assert.equal((await get("/", "POST"))[0], 404);
+});
+
+test("the Arabic title says the files stay on the device, in plain Arabic words", () => {
+  assert.equal(MESSAGES.ar.title, "أدوات PDF على جهازك");
+  assert.equal(MESSAGES.ar.style2, "تقليدي");
+});
+
+test("the server has its own default port, and the README names it", () => {
+  // Not 8080: the browser keeps saved settings per address, so apps on the same port share them.
+  assert.equal(DEFAULT_PORT, 8096);
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(readme, /Open http:\/\/127\.0\.0\.1:8096\//);
+  assert.doesNotMatch(readme, /127\.0\.0\.1:8080/);
+});
+
+test("the vendor check script knows the source of every vendored script", async () => {
+  const { SOURCES, recordedIntegrity } = await import("../scripts/verify-vendor.mjs");
+  const listed = read("vendor/SHA256SUMS").trim().split("\n").map((line) => line.split(/\s+/)[1]).sort();
+  assert.deepEqual(SOURCES.map((s) => s.file).sort(), listed);
+  const readme = read("vendor/README.md");
+  for (const pkg of new Set(SOURCES.map((s) => s.pkg))) assert.match(recordedIntegrity(readme, pkg) ?? "", /^sha512-/, pkg);
+  assert.match(readme, /node scripts\/verify-vendor\.mjs/);
+});
+
+test("source files write invisible characters as escapes, never literally", () => {
+  const invisible = /[\u00AD\u061C\u200B-\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/;
+  const files = ["index.html", ...["app", "scripts", "tests"].flatMap((dir) => readdirSync(new URL(`${dir}/`, root)).map((f) => `${dir}/${f}`))];
+  for (const file of files.filter((f) => /\.(m?js|html|css)$/.test(f))) assert.doesNotMatch(read(file), invisible, file);
 });
