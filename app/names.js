@@ -2,7 +2,7 @@
 export function stem(fileName) {
   const base = String(fileName)
     .replace(/\.pdf$/i, "")
-    .replace(/[\u0000-\u001f\u007f<>:"/\\|?*‎‏‪-‮⁦-⁩]/g, "_")
+    .replace(/[\u0000-\u001f\u007f<>:"/\\|?*\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, "_")
     .replace(/^\.+/, "")
     .trim()
     .slice(0, 100);

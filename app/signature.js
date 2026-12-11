@@ -68,6 +68,9 @@ export function drawingPad(canvas, getInk, onChange) {
   };
 }
 
+/** Right to left when the name holds Hebrew or Arabic letters, also in presentation forms. */
+export const textDirection = (text) => (/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(text) ? "rtl" : "ltr");
+
 /** Draw a typed name. The browser shapes Arabic letters, so no PDF font is needed. */
 export function typedCanvas(text, fontIndex, ink) {
   const canvas = document.createElement("canvas");
@@ -80,7 +83,7 @@ export function typedCanvas(text, fontIndex, ink) {
   context.fillStyle = ink;
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.direction = /[֐-ࣿ]/.test(text) ? "rtl" : "ltr";
+  context.direction = textDirection(text);
   context.fillText(text, canvas.width / 2, canvas.height / 2, canvas.width - 40);
   return canvas;
 }

@@ -3,7 +3,7 @@
 
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,7 +12,22 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
 // Only the app's own files are served.
 const ALLOWED = /^\/(index\.html|app\/[a-z0-9-]+\.js|css\/[a-z0-9-]+\.css|vendor\/(pdf-lib|pdfjs)\/[A-Za-z0-9_.-]+\.m?js)$/;
 
+/**
+ * The policy of index.html, sent again as a header with what a <meta> tag cannot say:
+ * no other site may show the page in a frame.
+ */
+export function securityHeaders(root = ROOT) {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  return {
+    "content-security-policy": `${policy}; frame-ancestors 'none'`,
+    "x-frame-options": "DENY",
+    "referrer-policy": "no-referrer",
+  };
+}
+
 export function createAppServer(root = ROOT) {
+  const headers = securityHeaders(root);
   return createServer(async (req, res) => {
     const path = req.url.split("?")[0].replace(/^\/$/, "/index.html");
     const notFound = () => res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
@@ -20,6 +35,7 @@ export function createAppServer(root = ROOT) {
     try {
       const body = await readFile(join(root, path));
       res.writeHead(200, {
+        ...headers,
         "content-type": `${TYPES[extname(path)]}; charset=utf-8`,
         "x-content-type-options": "nosniff",
         "cache-control": "no-cache",

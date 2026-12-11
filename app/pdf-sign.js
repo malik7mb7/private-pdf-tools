@@ -4,6 +4,7 @@ import {
   PDFArray, PDFDict, PDFName, degrees, concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState,
 } from "../vendor/pdf-lib/pdf-lib.esm.min.js";
 import { ToolError } from "./errors.js";
+import { dropUnused } from "./pdf-gc.js";
 
 /** The part of the page a viewer shows, and how it is turned. */
 export function pageView(page) {
@@ -117,6 +118,10 @@ export async function stampSignature(doc, { pageIndex, place, png }) {
   } else {
     page.drawImage(image, { x: corner.x, y: corner.y, width, height, rotate: degrees(view.rotation) });
   }
+  // The file is written anew. Objects that nothing uses any more, such as parts that
+  // an earlier edit of the file removed, are not written again.
+  await doc.flush();
+  dropUnused(doc.context);
   return doc.save({ useObjectStreams: true, updateFieldAppearances: false });
 }
 

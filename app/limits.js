@@ -5,6 +5,8 @@ export const LIMITS = {
   warnBytes: 100 * 1024 * 1024, // "this may be slow" notice
   maxSplitFiles: 500,
   maxImagePixels: 40_000_000, // larger images are left as they are
+  maxContentBytes: 100 * 1024 * 1024, // one page's content, unpacked, that a split reads
+  maxContentTotalBytes: 1000 * 1024 * 1024, // all content one split reads, unpacked
 };
 
 const MB = 1024 * 1024;

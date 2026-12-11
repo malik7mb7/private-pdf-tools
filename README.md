@@ -69,8 +69,9 @@ A split file that leaves pages out is built from the chosen pages only:
 
 - Each page gets its own list of pictures, forms and fonts, limited to what its content names.
 - Values of form fields that have no box on a chosen page are removed.
+- Notes and other annotations that no chosen page shows are removed, also when something on a chosen page points to them.
 - Private application data and thumbnails of pages are removed.
-- If the content of a chosen page cannot be read, no file is made.
+- If the content of a chosen page cannot be read, no file is made. The same applies when a page's content unpacks to more than 100 MB, or all the content one split reads unpacks to more than 1000 MB.
 
 Splitting is **not redaction**. Everything on a chosen page stays, including what lies outside the visible area or on a hidden layer. A font shared between pages is kept whole.
 
@@ -94,6 +95,8 @@ Many PDF files are already compressed and will not get smaller.
 The Sign tab places a **picture** of a drawn or typed signature on one page. It is **not a cryptographic (digital) signature**. It does not identify the signer, it does not protect the file from later changes, and anyone can copy the picture. Whether such a signature is accepted depends on the people involved and the law that applies.
 
 Where the picture would lie under a note or a form field, it is added as a stamp annotation on top of it, so that it stays visible. Elsewhere it becomes part of the page.
+
+The signed copy is written anew. Objects that nothing in the file uses any more, such as parts that an earlier edit removed but left inside the file, are not written again.
 
 Typed signatures use fonts installed on your device, so the same name can look different on another computer.
 
@@ -125,11 +128,11 @@ The policy describes the page as published here. If someone else hosts a copy, t
 - **Merge and split drop** bookmarks, document properties, attachments, named destinations, the accessibility tag structure and the form definition. Form fields stop being fillable. Links that use named destinations stop working.
 - **Encrypted files are refused**, including files that carry restrictions without an opening password. The app does not ask for passwords.
 - **Damaged files** are refused. A file that can be read by skipping broken parts is accepted with a warning.
-- **Size:** at most 300 MB for each file and 500 MB for one merge. A notice appears for a file, or a merge, above 100 MB. A large file can use up the browser's memory before it reaches these limits.
+- **Size:** at most 300 MB for each file and 500 MB for one merge. A notice appears for a file, or a merge, above 100 MB. A large file can use up the browser's memory before it reaches these limits. So can a small file that was made to unpack into a very large amount of data, while it is being opened.
 - **Digital signatures:** any change made here makes an existing digital signature invalid. The app warns you.
 - PDF/A and other conformance levels are not preserved or checked.
 - Large files can make the page stop responding for a while, and there is no cancel button.
-- A policy set inside the page cannot stop other sites from framing it. A host should send a `frame-ancestors` header.
+- A policy set inside the page cannot stop other sites from framing it. The included server sends a `frame-ancestors` header; another host should send one too.
 - Not included: cryptographic signatures, adding or removing passwords, OCR, rotating or reordering pages inside a file, PDF to image, filling forms and offline installation.
 
 ## Development
@@ -141,9 +144,9 @@ npm test
 The end of the output:
 
 ```text
-ℹ tests 83
+ℹ tests 94
 ℹ suites 0
-ℹ pass 83
+ℹ pass 94
 ℹ fail 0
 ```
 

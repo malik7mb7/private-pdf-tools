@@ -12,6 +12,7 @@ import { zipParts, zipFits } from "./zip.js";
 import { stem, formatSize } from "./names.js";
 import { openPreview } from "./preview.js";
 import { drawingPad, typedCanvas, toStamp } from "./signature.js";
+import { focusAfter } from "./focus.js";
 
 const $ = (selector) => document.querySelector(selector);
 const el = (tag, properties = {}, ...children) => {
@@ -146,25 +147,31 @@ const reopen = async (file) => (await loadPdf(file.bytes, { name: file.name })).
 const mergePanel = $("#panel-merge");
 let mergeFiles = [];
 
-function drawMergeList() {
-  const button = (key, disabled, action) => {
+function drawMergeList(focus) {
+  const button = (key, i, disabled, action) => {
     const node = say(el("button", { type: "button", disabled }), text(key));
+    node.dataset.action = key;
+    // A screen reader says which file the button is for.
+    node.setAttribute("aria-describedby", `merge-file-${i}`);
     node.addEventListener("click", () => {
       action();
       clearOutput(mergePanel);
-      drawMergeList();
+      drawMergeList(focusAfter(key, i, mergeFiles.length) ?? "input");
     });
     return node;
   };
   const swap = (a, b) => ([mergeFiles[a], mergeFiles[b]] = [mergeFiles[b], mergeFiles[a]]);
   $("#merge-list").replaceChildren(...mergeFiles.map((file, i) => el("li", {},
-    say(el("span", { className: "name" }), fileText(fileFacts(file))),
-    button("moveUp", i === 0, () => swap(i, i - 1)),
-    button("moveDown", i === mergeFiles.length - 1, () => swap(i, i + 1)),
-    button("remove", false, () => mergeFiles.splice(i, 1)),
+    say(el("span", { className: "name", id: `merge-file-${i}` }), fileText(fileFacts(file))),
+    button("moveUp", i, i === 0, () => swap(i, i - 1)),
+    button("moveDown", i, i === mergeFiles.length - 1, () => swap(i, i + 1)),
+    button("remove", i, false, () => mergeFiles.splice(i, 1)),
   )));
   live.prune();
   refreshButtons();
+  // The pressed button was replaced, so put the keyboard focus back where it belongs.
+  if (focus === "input") $("#merge-files").focus();
+  else if (focus) $("#merge-list").children[focus.index]?.querySelector(`[data-action="${focus.key}"]`)?.focus();
 }
 
 const addMergeFiles = (files) => job(mergePanel, async () => {

@@ -5,12 +5,14 @@
 // sit, invisible, inside the new file:
 //   - links, replies and actions that point to other pages (hidePages)
 //   - form fields and their values shared through a field tree (hideFields)
-//   - stray copies of pages or of the page tree (removeStrays)
+//   - stray copies of pages or of the page tree, and annotations that no kept page
+//     lists, such as a note that a reply points to (removeStrays)
 //   - resource dictionaries shared between pages (pruneResources)
 import { PDFDocument, PDFArray, PDFDict, PDFName, PDFNull, PDFRef } from "../vendor/pdf-lib/pdf-lib.esm.min.js";
 import { ToolError } from "./errors.js";
 import { dropUnused } from "./pdf-gc.js";
-import { pruneResources } from "./pdf-resources.js";
+import { contentBudget, pruneResources } from "./pdf-resources.js";
+import { LIMITS } from "./limits.js";
 
 const SAVE = { useObjectStreams: true, addDefaultPage: false, updateFieldAppearances: false };
 const name = (text) => PDFName.of(text);
@@ -198,27 +200,40 @@ async function appendPages(target, source, indexes) {
   }
 }
 
-/** Blank copies of pages, page tree nodes or catalogs that are not the document's own. */
+/** True for the dictionary of an annotation: it has a subtype and a rectangle. */
+const isAnnotation = (object) => object.get(name("Subtype")) instanceof PDFName && object.has(name("Rect"));
+
+/**
+ * Blank copies of pages, page tree nodes or catalogs that are not the document's own,
+ * and annotations that no page of the document lists. Such an annotation is not shown,
+ * but it was copied because something on a kept page points to it (a reply, a popup,
+ * an action), and it can belong to a page that was not chosen.
+ */
 function removeStrays(doc) {
-  const own = new Set([doc.catalog, doc.catalog.Pages(), ...doc.getPages().map((p) => p.node)]);
+  const pages = doc.getPages();
+  const own = new Set([doc.catalog, doc.catalog.Pages(), ...pages.map((p) => p.node)]);
+  const shown = new Set(pages.flatMap((page) => annotationsOf(doc, page.node)));
   const types = new Set([name("Page"), name("Pages"), name("Catalog")]);
   for (const [ref, object] of doc.context.enumerateIndirectObjects()) {
-    if (object instanceof PDFDict && !own.has(object) && types.has(object.get(name("Type")))) doc.context.assign(ref, PDFNull);
+    if (!(object instanceof PDFDict) || own.has(object)) continue;
+    if (types.has(object.get(name("Type"))) || (isAnnotation(object) && !shown.has(object))) doc.context.assign(ref, PDFNull);
   }
 }
 
 /** Copied objects are written first, so that unwanted ones can be removed. */
-async function save(doc, { prune }) {
+async function save(doc, { prune, budget }) {
   await doc.flush();
   for (const { node } of doc.getPages()) {
     for (const key of node.keys()) if (!PAGE_KEYS.has(key)) node.delete(key);
   }
   removeStrays(doc);
   if (prune) {
+    dropUnused(doc.context); // what nothing uses is not read
     try {
-      pruneResources(doc);
+      pruneResources(doc, budget);
     } catch (error) {
-      if (error instanceof RangeError) throw error; // out of memory has its own message
+      // Out of memory and content that is too large have their own messages.
+      if (error instanceof RangeError || error instanceof ToolError) throw error;
       throw new ToolError("unseparable");
     }
   }
@@ -235,13 +250,14 @@ export async function mergeDocs(docs) {
 }
 
 /** One new document for every group of page indexes. */
-export async function splitDoc(doc, groups, onProgress = () => {}) {
+export async function splitDoc(doc, groups, onProgress = () => {}, { limits = LIMITS } = {}) {
   const files = [];
+  const budget = contentBudget(limits); // shared, so that many files cannot read a bomb again and again
   for (const [i, indexes] of groups.entries()) {
     const out = await PDFDocument.create({ updateMetadata: false });
     await appendPages(out, doc, indexes);
     // When every page is kept there is nothing that must not travel.
-    files.push(await save(out, { prune: new Set(indexes).size < doc.getPageCount() }));
+    files.push(await save(out, { prune: new Set(indexes).size < doc.getPageCount(), budget }));
     await onProgress(i + 1, groups.length);
   }
   return files;
